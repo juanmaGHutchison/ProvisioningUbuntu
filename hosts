@@ -1,0 +1,2 @@
+[localdevserver]
+myvm ansible_host=HOST ansible_port=22 ansible_ssh_pass=PASSWD ansible_ssh_user=USER ansible_become_pass=PASSWD

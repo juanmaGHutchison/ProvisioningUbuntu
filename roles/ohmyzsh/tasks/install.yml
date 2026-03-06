@@ -1,0 +1,91 @@
+---
+
+- name: install ZSH shell
+  apt:
+    name:
+      - zsh
+      - git
+      - curl
+      - eza
+      - grc
+      - fzf
+    state: present
+    update_cache: yes
+  become: yes
+
+- name: Download OMZ
+  get_url:
+    url: https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh
+    dest: /tmp/ohmyzsh-install.sh
+    mode: '0755'
+
+- name: Install OMZ
+  shell: /tmp/ohmyzsh-install.sh --unattended
+  args:
+    creates: "{{ ansible_env.HOME }}/.oh-my-zsh"
+
+- name: Clone oh-my-zsh custom plugins
+  git:
+    repo: "{{ item.repo }}"
+    dest: "/home/{{ ansible_ssh_user }}/.oh-my-zsh/custom/plugins/{{ item.name }}"
+    depth: 1
+    update: yes
+  loop:
+    - { repo: "https://github.com/zsh-users/zsh-syntax-highlighting.git", name: "zsh-syntax-highlighting" }
+    - { repo: "https://github.com/MichaelAquilina/zsh-you-should-use.git", name: "you-should-use" }
+    - { repo: "https://github.com/zsh-users/zsh-history-substring-search.git", name: "zsh-history-substring-search" }
+    - { repo: "https://github.com/zsh-users/zsh-autosuggestions.git", name: "zsh-autosuggestions"}
+
+- name: Configure oh-my-zsh
+  include_role:
+    name: gantsign.oh-my-zsh
+  vars:
+    users:
+      - username: "{{ ansible_ssh_user }}"
+        shell: /bin/zsh
+        home: "/home/{{ ansible_ssh_user }}"
+    oh_my_zsh_theme: wedisagree
+    oh_my_zsh_plugins:
+      - git
+      - zsh-history-substring-search
+      - you-should-use
+      - zsh-syntax-highlighting
+      - zsh-autosuggestions
+      - smart-suggestion
+    oh_my_zsh_update_mode: reminder
+
+- name: copy aliases file
+  copy:
+    src: custom_aliases.zsh
+    dest: "/home/{{ ansible_ssh_user }}/.oh-my-zsh/custom/custom_aliases.zsh"
+
+- name: Download smart-suggestion install script
+  get_url:
+    url: https://raw.githubusercontent.com/yetone/smart-suggestion/main/install.sh
+    dest: /tmp/smart-suggestion-install.sh
+    mode: '0755'
+
+- name: Install smart-suggestion
+  command:
+    cmd: /tmp/smart-suggestion-install.sh
+
+- name: zshrc export variables
+  lineinfile:
+    path: "~/.zshrc"
+    line: "{{ item }}"
+    insertafter: '^# ZSH_CUSTOM=/path/to/new-custom-folder'
+    state: present
+  loop:
+    - 'ZSH_CUSTOM=$ZSH/custom'
+    - 'export SMART_SUGGESTION_BINARY="/home/{{ ansible_ssh_user }}/.oh-my-zsh/custom/plugins/smart-suggestion/smart-suggestion"'
+
+- name: necessary sources
+  lineinfile:
+    path: "~/.zshrc"
+    line: "{{ item }}"
+    insertafter: '^source \$ZSH/oh-my-zsh.sh'
+    state: present
+  loop:
+    - 'source $ZSH_CUSTOM/custom_aliases.zsh'
+    - 'source $ZSH_CUSTOM/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh'
+

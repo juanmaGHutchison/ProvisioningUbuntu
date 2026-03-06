@@ -1,0 +1,6 @@
+---
+
+- name: Install APT os packages for Ubuntu-24.04
+  apt:
+    name: tree
+  become: yes

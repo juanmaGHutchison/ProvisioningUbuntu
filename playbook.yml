@@ -1,0 +1,8 @@
+- name: Description of your playbook's commitment
+  hosts: localdevserver
+  roles:
+    - packages
+    - ohmyzsh
+    - docker
+    - tmux
+    - git

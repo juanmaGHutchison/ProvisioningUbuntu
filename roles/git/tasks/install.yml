@@ -1,0 +1,26 @@
+---
+
+- name: install git and dependencies
+  apt:
+    name:
+      - git
+      - gh
+  become: yes
+
+- name: GIT alias(es)
+  git_config:
+    name: alias.lg
+    value: "log --decorate --oneline --graph --pretty=format:'%C(auto)%h%d%Creset %C(cyan)(%cr - %cn)%Creset %s'"
+    scope: global
+
+- name: GIT store password
+  git_config:
+    name: credential.https://github.com.helper
+    value: '!/usr/bin/gh auth git-credential'
+    scope: global
+
+- name: GIT pager branch to false
+  git_config:
+    name: pager.branch
+    value: false
+    scope: global

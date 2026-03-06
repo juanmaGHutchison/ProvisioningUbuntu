@@ -1,0 +1,12 @@
+---
+
+- name: install tmux and dependencies
+  apt:
+    name: tmux
+  become: yes
+
+- name: copy tmux configuration
+  copy:
+    src: "tmux.conf"
+    dest: "~/.tmux.conf"
+
