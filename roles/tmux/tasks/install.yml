@@ -2,7 +2,9 @@
 
 - name: install tmux and dependencies
   apt:
-    name: tmux
+    name:
+      - tmux
+      - xclip
   become: yes
 
 - name: copy tmux configuration
